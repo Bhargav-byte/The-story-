@@ -78,12 +78,12 @@ export const WorkspaceVisual: React.FC = () => {
             </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-white/5 bg-black/40 px-5 py-3 backdrop-blur-sm sm:px-7">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-white/5 bg-black/40 px-5 py-3 backdrop-blur-sm sm:px-7">
             <span className="text-[10px] tracking-[0.26em] text-[#D5B77C]/80 uppercase">
-              14 Hours A Day
+              THE EARLY DAYS
             </span>
             <span className="font-serif text-xs italic text-[#A5A19A]">
-              Coding, testing, building from scratch.
+              Late nights, countless iterations.
             </span>
           </div>
         </div>
@@ -123,7 +123,7 @@ export const WorkspaceVisual: React.FC = () => {
             KAATY
           </p>
           <p className="mt-1 text-xs tracking-wider text-[#A5A19A]">
-            From 14-hour nights to launch day.
+            From an idea to a real product.
           </p>
         </motion.div>
       </div>
