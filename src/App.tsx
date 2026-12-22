@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { cinematicScore, type ScoreMood } from './audio/cinematicScore';
 import { AtmosphericBackdrop } from './components/AtmosphericBackdrop';
 import { CinematicIntro } from './components/CinematicIntro';
 import { ConfessionSection } from './components/ConfessionSection';
@@ -13,35 +12,25 @@ import { StoryChrome } from './components/StoryChrome';
 interface SectionMeta {
   id: string;
   label: string;
-  mood: ScoreMood;
   backdropMood: 'intro' | 'story' | 'confession' | 'invitation';
 }
 
 const SECTION_META: SectionMeta[] = [
-  { id: 'intro', label: 'A Story By Bhargav', mood: 'intro', backdropMood: 'intro' },
-  { id: 'chapter-1', label: 'Chapter One · Before Everything', mood: 'story', backdropMood: 'story' },
-  { id: 'chapter-2', label: 'Chapter Two · November 2024', mood: 'story', backdropMood: 'story' },
-  { id: 'chapter-3', label: 'Chapter Three · Building', mood: 'story', backdropMood: 'story' },
-  { id: 'chapter-4', label: 'Chapter Four · The Apology', mood: 'apology', backdropMood: 'story' },
-  { id: 'chapter-5', label: 'Chapter Five · Missed Conversations', mood: 'story', backdropMood: 'story' },
-  { id: 'chapter-6', label: 'Chapter Six · Two Years', mood: 'story', backdropMood: 'story' },
-  { id: 'chapter-7', label: 'Chapter Seven · The Confession', mood: 'confession', backdropMood: 'confession' },
-  { id: 'invitation', label: 'The Invitation', mood: 'invitation', backdropMood: 'invitation' },
+  { id: 'intro', label: 'A Story By Bhargav', backdropMood: 'intro' },
+  { id: 'chapter-1', label: 'Chapter One · Before Everything', backdropMood: 'story' },
+  { id: 'chapter-2', label: 'Chapter Two · November 2024', backdropMood: 'story' },
+  { id: 'chapter-3', label: 'Chapter Three · Building', backdropMood: 'story' },
+  { id: 'chapter-4', label: 'Chapter Four · The Apology', backdropMood: 'story' },
+  { id: 'chapter-5', label: 'Chapter Five · Missed Conversations', backdropMood: 'story' },
+  { id: 'chapter-6', label: 'Chapter Six · Two Years', backdropMood: 'story' },
+  { id: 'chapter-7', label: 'Chapter Seven · The Confession', backdropMood: 'confession' },
+  { id: 'invitation', label: 'The Invitation', backdropMood: 'invitation' },
 ];
 
 export function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
-  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<SectionMeta>(SECTION_META[0]);
-
-  useEffect(() => {
-    const unsubscribe = cinematicScore.subscribe(setIsAudioPlaying);
-    return () => {
-      unsubscribe();
-      cinematicScore.dispose();
-    };
-  }, []);
 
   useEffect(() => {
     if (!isUnlocked) return;
@@ -75,19 +64,9 @@ export function App() {
     };
   }, [isUnlocked]);
 
-  useEffect(() => {
-    if (isUnlocked) {
-      cinematicScore.setMood(activeSection.mood);
-    }
-  }, [activeSection.mood, isUnlocked]);
-
   const handleUnlock = () => {
     window.scrollTo({ top: 0 });
     setIsUnlocked(true);
-  };
-
-  const handleToggleAudio = () => {
-    void cinematicScore.toggle();
   };
 
   return (
@@ -108,16 +87,11 @@ export function App() {
             <StoryChrome
               currentChapterLabel={activeSection.label}
               progress={scrollProgress}
-              isAudioPlaying={isAudioPlaying}
-              onToggleAudio={handleToggleAudio}
             />
 
             <FocusReadingProvider>
               <main>
-                <CinematicIntro
-                  isAudioPlaying={isAudioPlaying}
-                  onToggleAudio={handleToggleAudio}
-                />
+                <CinematicIntro />
                 <StoryChapters />
                 <ConfessionSection />
                 <FinalInvitation />

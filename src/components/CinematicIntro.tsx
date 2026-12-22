@@ -2,15 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { INTRO_COPY } from '../data/storyData';
 
-interface CinematicIntroProps {
-  isAudioPlaying: boolean;
-  onToggleAudio: () => void;
-}
-
-export const CinematicIntro: React.FC<CinematicIntroProps> = ({
-  isAudioPlaying,
-  onToggleAudio,
-}) => {
+export const CinematicIntro: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
 
   const fadeUp = (delay: number, duration = 1.1) =>
@@ -29,7 +21,7 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
   return (
     <section
       id="intro"
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center px-6 pt-20 pb-16 text-center"
+      className="relative flex min-h-dvh w-full flex-col items-center justify-center px-6 pt-20 pb-14 text-center"
     >
       <div className="mx-auto flex w-full max-w-2xl flex-col items-center">
         {/* Name reveal */}
@@ -73,7 +65,7 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
 
         {/* Film Title Credit */}
         <motion.div
-          {...fadeUp(4.15, 1.1)}
+          {...fadeUp(4.1, 1.1)}
           className="mt-12 flex flex-col items-center gap-1.5"
         >
           <span className="text-[11px] font-medium tracking-[0.34em] text-[#D5B77C] uppercase">
@@ -83,22 +75,6 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
             {INTRO_COPY.years}
           </span>
         </motion.div>
-
-        {/* Optional Audio Invitation */}
-        <motion.div {...fadeUp(4.5, 0.9)} className="mt-8">
-          <button
-            type="button"
-            onClick={onToggleAudio}
-            className="inline-flex items-center gap-2.5 rounded-full border border-[#D5B77C]/25 bg-[#111113]/80 px-4 py-2 text-xs tracking-[0.16em] text-[#F5F0E8]/85 uppercase transition-colors hover:border-[#D5B77C]/60 hover:text-[#D5B77C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D5B77C]"
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isAudioPlaying ? 'bg-[#D5B77C]' : 'bg-[#8E7650]'
-              }`}
-            />
-            {isAudioPlaying ? 'Score Playing · Mute' : 'Play Cinematic Score (Optional)'}
-          </button>
-        </motion.div>
       </div>
 
       {/* Scroll indicator */}
@@ -107,8 +83,8 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
         aria-label="Scroll to Chapter One"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: shouldReduceMotion ? 0.2 : 4.7, duration: 1.0 }}
-        className="mt-14 flex flex-col items-center gap-3 text-[10px] tracking-[0.32em] text-[#A5A19A] uppercase transition-colors hover:text-[#D5B77C]"
+        transition={{ delay: shouldReduceMotion ? 0.2 : 4.5, duration: 1.0 }}
+        className="mt-12 flex flex-col items-center gap-3 text-[10px] tracking-[0.32em] text-[#A5A19A] uppercase transition-colors hover:text-[#D5B77C] sm:mt-16"
       >
         <span>Begin Reading</span>
         <motion.span
