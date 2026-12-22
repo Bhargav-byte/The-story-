@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 
 interface FocusContextValue {
+  enabled: boolean;
   activeIndex: number | null;
   indexById: ReadonlyMap<string, number>;
   registerItem: (id: string, element: HTMLElement | null) => void;
@@ -17,6 +18,7 @@ interface FocusContextValue {
 const EMPTY_INDEX_MAP: ReadonlyMap<string, number> = new Map();
 
 const FocusReadingContext = createContext<FocusContextValue>({
+  enabled: true,
   activeIndex: null,
   indexById: EMPTY_INDEX_MAP,
   registerItem: () => {},
@@ -24,7 +26,15 @@ const FocusReadingContext = createContext<FocusContextValue>({
 
 const HYSTERESIS_PX = 16;
 
-export const FocusReadingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+interface FocusReadingProviderProps {
+  enabled: boolean;
+  children: React.ReactNode;
+}
+
+export const FocusReadingProvider: React.FC<FocusReadingProviderProps> = ({
+  enabled,
+  children,
+}) => {
   const itemsRef = useRef<Map<string, HTMLElement>>(new Map());
   const nearViewportIdsRef = useRef<Set<string>>(new Set());
   const activeIdRef = useRef<string | null>(null);
@@ -33,7 +43,6 @@ export const FocusReadingProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const orderDirtyRef = useRef<boolean>(false);
 
   const [indexById, setIndexById] = useState<ReadonlyMap<string, number>>(EMPTY_INDEX_MAP);
-  const indexByIdRef = useRef<ReadonlyMap<string, number>>(EMPTY_INDEX_MAP);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const syncDocumentOrder = useCallback(() => {
@@ -54,11 +63,12 @@ export const FocusReadingProvider: React.FC<{ children: React.ReactNode }> = ({ 
       nextMap.set(id, idx);
     });
 
-    indexByIdRef.current = nextMap;
     setIndexById(nextMap);
   }, []);
 
   const evaluateClosestToCenter = useCallback(() => {
+    if (!enabled) return;
+
     syncDocumentOrder();
 
     const viewportHeight = window.innerHeight;
@@ -112,26 +122,35 @@ export const FocusReadingProvider: React.FC<{ children: React.ReactNode }> = ({ 
       activeIdRef.current = nextActiveId;
       setActiveId(nextActiveId);
     }
-  }, [syncDocumentOrder]);
+  }, [enabled, syncDocumentOrder]);
 
   const scheduleEvaluation = useCallback(() => {
+    if (!enabled) return;
     if (rafRef.current !== null) return;
     rafRef.current = window.requestAnimationFrame(() => {
       rafRef.current = null;
       evaluateClosestToCenter();
     });
-  }, [evaluateClosestToCenter]);
+  }, [enabled, evaluateClosestToCenter]);
 
   useEffect(() => {
+    const nearViewportIds = nearViewportIdsRef.current;
+
+    if (!enabled) {
+      nearViewportIds.clear();
+      activeIdRef.current = null;
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           const id = (entry.target as HTMLElement).dataset.focusId;
           if (!id) continue;
           if (entry.isIntersecting) {
-            nearViewportIdsRef.current.add(id);
+            nearViewportIds.add(id);
           } else {
-            nearViewportIdsRef.current.delete(id);
+            nearViewportIds.delete(id);
           }
         }
         scheduleEvaluation();
@@ -155,6 +174,7 @@ export const FocusReadingProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => {
       observer.disconnect();
       observerRef.current = null;
+      nearViewportIds.clear();
       window.removeEventListener('scroll', scheduleEvaluation);
       window.removeEventListener('resize', scheduleEvaluation);
       if (rafRef.current !== null) {
@@ -162,7 +182,7 @@ export const FocusReadingProvider: React.FC<{ children: React.ReactNode }> = ({ 
         rafRef.current = null;
       }
     };
-  }, [scheduleEvaluation]);
+  }, [enabled, scheduleEvaluation]);
 
   const registerItem = useCallback(
     (id: string, element: HTMLElement | null) => {
@@ -175,22 +195,25 @@ export const FocusReadingProvider: React.FC<{ children: React.ReactNode }> = ({ 
         element.dataset.focusId = id;
         itemsRef.current.set(id, element);
         orderDirtyRef.current = true;
-        observerRef.current?.observe(element);
-        scheduleEvaluation();
+        if (enabled) {
+          observerRef.current?.observe(element);
+          scheduleEvaluation();
+        }
       } else {
         itemsRef.current.delete(id);
         nearViewportIdsRef.current.delete(id);
         orderDirtyRef.current = true;
       }
     },
-    [scheduleEvaluation]
+    [enabled, scheduleEvaluation]
   );
 
-  const activeIndex = activeId !== null ? (indexById.get(activeId) ?? null) : null;
+  const activeIndex =
+    enabled && activeId !== null ? (indexById.get(activeId) ?? null) : null;
 
   const contextValue = useMemo(
-    () => ({ activeIndex, indexById, registerItem }),
-    [activeIndex, indexById, registerItem]
+    () => ({ enabled, activeIndex, indexById, registerItem }),
+    [enabled, activeIndex, indexById, registerItem]
   );
 
   return (
@@ -213,7 +236,7 @@ export const FocusParagraph: React.FC<FocusParagraphProps> = ({
   className = '',
   as = 'p',
 }) => {
-  const { activeIndex, indexById, registerItem } = useContext(FocusReadingContext);
+  const { enabled, activeIndex, indexById, registerItem } = useContext(FocusReadingContext);
   const ref = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -221,17 +244,20 @@ export const FocusParagraph: React.FC<FocusParagraphProps> = ({
     return () => registerItem(id, null);
   }, [id, registerItem]);
 
-  let focusTierClass = 'focus-block--active';
-  if (activeIndex !== null) {
-    const myIndex = indexById.get(id);
-    if (myIndex !== undefined) {
-      const distanceFromFocus = Math.abs(myIndex - activeIndex);
-      if (distanceFromFocus === 0) {
-        focusTierClass = 'focus-block--active';
-      } else if (distanceFromFocus === 1) {
-        focusTierClass = 'focus-block--adjacent';
-      } else {
-        focusTierClass = 'focus-block--distant';
+  let focusTierClass = 'focus-block--off';
+  if (enabled) {
+    focusTierClass = 'focus-block--active';
+    if (activeIndex !== null) {
+      const myIndex = indexById.get(id);
+      if (myIndex !== undefined) {
+        const distanceFromFocus = Math.abs(myIndex - activeIndex);
+        if (distanceFromFocus === 0) {
+          focusTierClass = 'focus-block--active';
+        } else if (distanceFromFocus === 1) {
+          focusTierClass = 'focus-block--adjacent';
+        } else {
+          focusTierClass = 'focus-block--distant';
+        }
       }
     }
   }

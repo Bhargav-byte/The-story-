@@ -29,6 +29,7 @@ const SECTION_META: SectionMeta[] = [
 
 export function App() {
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [isFocusMode, setIsFocusMode] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<SectionMeta>(SECTION_META[0]);
 
@@ -87,10 +88,12 @@ export function App() {
             <StoryChrome
               currentChapterLabel={activeSection.label}
               progress={scrollProgress}
+              isFocusMode={isFocusMode}
+              onToggleFocusMode={() => setIsFocusMode((prev) => !prev)}
             />
 
-            <FocusReadingProvider>
-              <main>
+            <FocusReadingProvider enabled={isFocusMode}>
+              <main data-focus-mode={isFocusMode ? 'on' : 'off'}>
                 <CinematicIntro />
                 <StoryChapters />
                 <ConfessionSection />

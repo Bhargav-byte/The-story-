@@ -3,11 +3,15 @@ import React from 'react';
 interface StoryChromeProps {
   currentChapterLabel: string;
   progress: number;
+  isFocusMode: boolean;
+  onToggleFocusMode: () => void;
 }
 
 export const StoryChrome: React.FC<StoryChromeProps> = ({
   currentChapterLabel,
   progress,
+  isFocusMode,
+  onToggleFocusMode,
 }) => {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[#090909] via-[#090909]/85 to-transparent pb-5">
@@ -26,24 +30,42 @@ export const StoryChrome: React.FC<StoryChromeProps> = ({
           </p>
         </div>
 
-        <div
-          aria-label="Cinematic Focus Mode active"
-          className="pointer-events-auto inline-flex shrink-0 items-center gap-2 rounded-full border border-[#D5B77C]/25 bg-[#090909]/70 px-3 py-1.5 backdrop-blur-md"
+        <button
+          type="button"
+          onClick={onToggleFocusMode}
+          aria-pressed={isFocusMode}
+          aria-label={isFocusMode ? 'Turn Focus Mode off' : 'Turn Focus Mode on'}
+          className={[
+            'pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border bg-[#090909]/70 px-3 py-1.5 backdrop-blur-md transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D5B77C]',
+            isFocusMode
+              ? 'border-[#D5B77C]/30 text-[#D5B77C]/90 hover:border-[#D5B77C]/65 hover:bg-[#14120E]/85 hover:text-[#D5B77C]'
+              : 'border-white/15 text-[#A5A19A] hover:border-white/30 hover:bg-[#111113]/85 hover:text-[#F5F0E8]',
+          ].join(' ')}
         >
-          {/* Minimal camera-lens focus icon in muted gold */}
+          {/* Minimal camera-lens focus icon */}
           <svg
             viewBox="0 0 16 16"
-            className="h-3 w-3 shrink-0 text-[#8E7650]"
+            className={`h-3 w-3 shrink-0 transition-colors duration-300 ${
+              isFocusMode ? 'text-[#8E7650]' : 'text-[#71717A]'
+            }`}
             fill="none"
             aria-hidden="true"
           >
             <circle cx="8" cy="8" r="5.75" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="8" cy="8" r="1.75" fill="#D5B77C" />
+            <circle
+              cx="8"
+              cy="8"
+              r="1.75"
+              className="transition-colors duration-300"
+              fill={isFocusMode ? '#D5B77C' : 'none'}
+              stroke={isFocusMode ? 'none' : 'currentColor'}
+              strokeWidth="1.1"
+            />
           </svg>
-          <span className="text-[10px] font-medium tracking-[0.2em] text-[#D5B77C]/85 uppercase">
-            FOCUS MODE
+          <span className="text-[10px] font-medium tracking-[0.2em] uppercase">
+            {isFocusMode ? 'FOCUS MODE' : 'FOCUS OFF'}
           </span>
-        </div>
+        </button>
       </div>
     </header>
   );
